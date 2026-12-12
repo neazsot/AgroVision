@@ -10,6 +10,17 @@ from rasterio.features import shapes
 from rasterio.warp import transform_geom
 
 
+def classify_ndvi(ndvi, quantile):
+    ndvi = np.ma.asarray(ndvi)
+    valid = ~np.ma.getmaskarray(ndvi) & np.isfinite(ndvi.data)
+    values = ndvi.data[valid].astype(np.float64)
+    threshold = float(np.quantile(values, quantile)) if values.size else None
+    mask = np.full(valid.shape, 255, dtype=np.uint8)
+    if values.size:
+        mask[valid] = values < threshold
+    return mask, threshold
+
+
 def run_baseline(ndvi_path, output_dir, quantile):
     if not 0 < quantile < 1:
         raise ValueError("Квантиль должен находиться между 0 и 1")
@@ -23,19 +34,15 @@ def run_baseline(ndvi_path, output_dir, quantile):
         transform = src.transform
         crs = src.crs
     pixel_ha = abs(transform.determinant) * crs.linear_units_factor[1] ** 2 / 10000
-    valid = ~np.ma.getmaskarray(ndvi) & np.isfinite(ndvi.data)
-    values = ndvi.data[valid].astype(np.float64)
-    threshold = float(np.quantile(values, quantile)) if values.size else None
-    mask = np.full(valid.shape, 255, dtype=np.uint8)
-    if values.size:
-        mask[valid] = values < threshold
+    mask, threshold = classify_ndvi(ndvi, quantile)
+    valid_count = int(np.count_nonzero(mask != 255))
     low = mask == 1
     count = int(low.sum())
     summary = {
         "method": "baseline", "model_version": None, "quantile": quantile,
-        "threshold": threshold, "valid_area_ha": values.size * pixel_ha,
+        "threshold": threshold, "valid_area_ha": valid_count * pixel_ha,
         "low_ndvi_area_ha": count * pixel_ha,
-        "low_ndvi_percent": 100 * count / values.size if values.size else None,
+        "low_ndvi_percent": 100 * count / valid_count if valid_count else None,
     }
     features = [
         {"type": "Feature", "properties": {}, "geometry": transform_geom(crs, "EPSG:4326", geom)}

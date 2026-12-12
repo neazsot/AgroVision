@@ -1,0 +1,51 @@
+{
+  "scene": "S2A_T31UFU_20250615T105325_L2A",
+  "fields": {
+    "train": [
+      "brp_gewas.b60bc318-31b5-4794-9f48-a3dad92e35cd",
+      "brp_gewas.0b136dfe-d4b5-476c-9607-f6f5e05656f2",
+      "brp_gewas.a6e67a57-186a-4114-aba7-eec257ea18bb",
+      "brp_gewas.0256a4b1-3ce8-4e7e-862c-e7edcb2ab0b5",
+      "brp_gewas.0513665c-89ba-4ae3-8ca9-f8e86ff968d7",
+      "brp_gewas.cba7843c-23f9-411c-8619-7fe0eff3c8bb",
+      "brp_gewas.97e5d535-be93-4eac-a004-7397e9bfeb72",
+      "brp_gewas.75a6020c-d078-4a45-a20b-0e4005b75eb4",
+      "brp_gewas.ed320472-82de-4990-848c-d4b421d7487c",
+      "brp_gewas.6aa8d5e8-ddc6-40da-891f-5c1bbe8fd78e",
+      "brp_gewas.838304b0-77f1-4320-b07b-8f0db117f3d3",
+      "brp_gewas.e155f331-c73d-4b43-b751-eb46d0e1b9d4",
+      "brp_gewas.9c1ab63c-10b1-49c0-b9a7-3fcb015291f5",
+      "brp_gewas.1bc7c0f2-c295-430c-a869-7abe0cad61ac",
+      "brp_gewas.9605ea49-56cd-487d-9ada-3e2bff28eca2",
+      "brp_gewas.5cee115e-86d5-42da-8805-275d7c8dd252",
+      "brp_gewas.71c6a468-82d9-4ddf-a7e9-ad0f65f1fa2e",
+      "brp_gewas.3ef7805d-e75e-49f4-a012-d8beec54d74c",
+      "brp_gewas.d080523b-ff58-469e-b28a-136f4e6faa6e",
+      "brp_gewas.830d0174-714c-4acf-a6fe-b7b02529a92c",
+      "brp_gewas.4532fb98-d642-4a18-8be7-2d8c3f2e8668",
+      "brp_gewas.f378e009-d8f7-4739-a2bc-b2b18fdd570f",
+      "brp_gewas.09405339-99b7-4571-8ba6-a5784fa229c2",
+      "brp_gewas.109fa152-6b33-4baa-a2bb-cf5a678fbdc5"
+    ],
+    "validation": [
+      "brp_gewas.cb530595-3a7c-4c26-aa77-5720d3b4a78c",
+      "brp_gewas.c9e967b4-88d8-4273-b503-40d7db5ddeb3",
+      "brp_gewas.ad30772a-8966-4d81-af13-91c5da61e57a",
+      "brp_gewas.11f48a3b-afd2-4f78-a210-55ec30461871",
+      "brp_gewas.119afa0c-2bc8-49fd-a2cc-3b8590f676a3",
+      "brp_gewas.5dce719e-c307-447e-a9c9-819d1124ce69",
+      "brp_gewas.02631a94-bd50-4720-aeed-657770005c4a",
+      "brp_gewas.90552256-510c-413a-9ecc-db6fbea939d9"
+    ],
+    "test": [
+      "brp_gewas.b368665c-f1c8-463c-b922-63a641c1be51",
+      "brp_gewas.367a8fdf-caaa-4860-ae9b-c396eb25af84",
+      "brp_gewas.49b7ea19-0881-454f-9d0a-d747e5d4a060",
+      "brp_gewas.9e0f6b4c-290c-4645-b9b4-0e824e91258a",
+      "brp_gewas.265c22b9-3529-4f81-b100-c2e7dc8134e5",
+      "brp_gewas.7043b43c-4f3e-4a01-ac62-7bfa1db281d9",
+      "brp_gewas.4b38eab6-ce11-4189-9906-5e7d84f72ef3",
+      "brp_gewas.deb35348-c8d7-421a-a003-4cc8b285b0df"
+    ]
+  }
+}
