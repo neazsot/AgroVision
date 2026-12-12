@@ -34,7 +34,16 @@ def run(folder, field_path):
             height=inside.shape[0], resampling=Resampling.nearest, nodata=0,
         ) as warped:
             scl = warped.read(1)
-        valid = usable & inside & np.isin(scl, [4, 5])
+        clear = usable & np.isin(scl, [4, 5])
+        with rasterio.open(
+            folder / "image.tif", "w", driver="GTiff", count=2, dtype="float64",
+            crs=red.crs, transform=transform, width=inside.shape[1],
+            height=inside.shape[0], nodata=np.nan,
+        ) as dst:
+            for index, (band, name) in enumerate(zip(bands, ("B4", "B8")), start=1):
+                dst.write(np.where(clear, band, np.nan), index)
+                dst.set_band_description(index, name)
+        valid = clear & inside
         ndvi = calculate_ndvi(*bands, valid)
         with rasterio.open(
             folder / "ndvi.tif", "w", driver="GTiff", count=1, dtype="float32",
