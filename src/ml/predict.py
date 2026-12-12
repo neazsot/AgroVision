@@ -8,14 +8,12 @@ import rasterio
 from rasterio.mask import mask
 from rasterio.warp import transform_geom
 
-from src.geo.baseline import run_baseline
+from src.geo.baseline import run_baseline, write_zones
 from src.geo.ndvi import calculate_ndvi
 
 
 def predict(image_path, field_path, model_path, output_dir):
-    """Рассчитать NDVI и зоны методом baseline и вернуть словарь сводных показателей."""
-    if model_path is not None:
-        raise ValueError("Для метода baseline передайте model_path=None")
+    """Рассчитать зоны методом baseline (None) или U-Net (путь к весам)."""
     destination = Path(output_dir)
     if destination.exists():
         raise FileExistsError(destination)
@@ -43,8 +41,6 @@ def predict(image_path, field_path, model_path, output_dir):
         ]
         ndvi = calculate_ndvi(red, nir, valid)
 
-    config_path = Path(__file__).resolve().parents[2] / "configs" / "baseline.json"
-    quantile = json.loads(config_path.read_text())["quantile"]
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as temp:
         ndvi_path = Path(temp) / "ndvi.tif"
@@ -54,7 +50,15 @@ def predict(image_path, field_path, model_path, output_dir):
         ) as dst:
             dst.write(ndvi, 1)
         result = Path(temp) / "result"
-        summary = run_baseline(ndvi_path, result, quantile)
+        if model_path is None:
+            config_path = Path(__file__).resolve().parents[2] / "configs" / "baseline.json"
+            quantile = json.loads(config_path.read_text())["quantile"]
+            summary = run_baseline(ndvi_path, result, quantile)
+        else:
+            from src.ml.inference import segment_field
+
+            labels, metadata = segment_field(red, nir, np.isfinite(ndvi), model_path)
+            summary = write_zones(labels, transform, crs, result, metadata)
         ndvi_path.rename(result / "ndvi.tif")
         result.rename(destination)
     return summary

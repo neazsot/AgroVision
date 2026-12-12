@@ -33,14 +33,20 @@ def run_baseline(ndvi_path, output_dir, quantile):
         ndvi = src.read(1, masked=True)
         transform = src.transform
         crs = src.crs
-    pixel_ha = abs(transform.determinant) * crs.linear_units_factor[1] ** 2 / 10000
     mask, threshold = classify_ndvi(ndvi, quantile)
+    metadata = {"method": "baseline", "model_version": None, "quantile": quantile,
+                "threshold": threshold}
+    return write_zones(mask, transform, crs, output_dir, metadata)
+
+
+def write_zones(mask, transform, crs, output_dir, metadata):
+    """Сохранить растровую маску, полигоны и сводку в новом каталоге."""
+    pixel_ha = abs(transform.determinant) * crs.linear_units_factor[1] ** 2 / 10000
     valid_count = int(np.count_nonzero(mask != 255))
     low = mask == 1
     count = int(low.sum())
     summary = {
-        "method": "baseline", "model_version": None, "quantile": quantile,
-        "threshold": threshold, "valid_area_ha": valid_count * pixel_ha,
+        **metadata, "valid_area_ha": valid_count * pixel_ha,
         "low_ndvi_area_ha": count * pixel_ha,
         "low_ndvi_percent": 100 * count / valid_count if valid_count else None,
     }
