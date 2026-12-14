@@ -1,0 +1,43 @@
+services:
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      AGROVISION_MODEL_PATH: ${AGROVISION_MODEL_PATH:-/opt/agrovision/models/unet-weighted-v1/unet.pt}
+      OMP_NUM_THREADS: "2"
+    volumes:
+      - ./models:/opt/agrovision/models:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ui:
+    build:
+      context: .
+      target: ui
+    environment:
+      AGROVISION_API_URL: ${AGROVISION_API_URL:-http://api:8000}
+    volumes:
+      - ./data:/opt/agrovision/data:ro
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  tracking:
+    build:
+      context: .
+      target: tracking
+    volumes:
+      - mlflow:/tracking
+    ports:
+      - "${AGROVISION_TRACKING_BIND:-127.0.0.1}:5000:5000"
+
+volumes:
+  mlflow:

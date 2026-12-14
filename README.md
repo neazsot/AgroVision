@@ -168,3 +168,93 @@ python -m src.ml.batch data/batch-demo/fields.json data/batch-model-weighted --m
 | Вес 3 в BCE | 0,429 | 0,639 | 0,470 | 0,608 | 0,674 |
 
 На тех же восьми тестовых полях число пропусков относительно псевдомасок снизилось с 383 до 338, число ложных выделений выросло с 412 до 451. Это повторная оценка на известной сцене с одним seed. О переносе эффекта на другую дату по этому эксперименту судить нельзя.
+
+## Локальный сервис AgroVision v2
+
+Нужны Docker Desktop (или Docker Engine с Compose v2) и архив `AgroVision-ML-v2.zip`.
+Распакуйте архив отдельно. Из каталога `AgroVision` внутри архива скопируйте
+`data/example/`, `data/batch-demo/` и `models/unet-weighted-v1/` в те же
+пути в Git-копии. Для первичной сверки в каталоге архива запустите
+`python demo.py` после установки CPU PyTorch и зависимостей.
+
+```sh
+docker compose up --build -d
+docker compose ps
+```
+
+- Интерфейс — http://localhost:8501
+- API и Swagger — http://localhost:8000/docs
+- MLflow — http://localhost:5000
+
+В интерфейсе откройте «Готовый пример», выберите метод и нажмите «Рассчитать».
+Граница показана синим, зоны — оранжевым. С карты можно перейти к выгрузке
+GeoJSON и сводки JSON. Для собственного поля загрузите геопривязанный
+GeoTIFF B4/B8 с шагом 10 м и маской валидности и один Polygon/MultiPolygon
+в WGS84. Облака и тени исключаются при подготовке снимка.
+Для подложки карты нужен доступ к OpenStreetMap.
+
+Для демонстрационного поля во Флеволанде от 15 июня 2025 года ожидаются
+2,98 га пригодной площади. Пороговый метод даёт 0,30 га (10,07%), U-Net
+v2 — 0,55 га (18,46%). Зоны показывают относительно низкий NDVI. Для
+определения причины нужны дополнительные наблюдения.
+
+```sh
+curl -fsS http://localhost:8000/health
+curl -fsS -X POST -F "image=@data/example/image.tif" \
+  -F "field=@data/example/field.geojson" -F "method=model" \
+  http://localhost:8000/predict
+docker compose down
+```
+
+На Windows при необходимости используйте `curl.exe`. В ответе `/predict`
+поле `zones` — GeoJSON FeatureCollection в WGS84, `summary` — площади,
+версия модели и порог. Порог baseline выражен в NDVI, порог U-Net — в
+вероятности. При отсутствии пригодных пикселей `low_ndvi_percent` равен
+`null`. Контейнер API читает веса из `AGROVISION_MODEL_PATH`. Интерфейс
+читает адрес API из `AGROVISION_API_URL`. Оба значения можно переопределить
+в `.env` или в окружении Compose.
+
+### MLflow и пакетный запуск
+
+MLflow хранит SQLite и артефакты в томе Compose `mlflow`. Обычная
+команда `docker compose down` сохраняет том. Для эксперимента на том же
+компьютере задайте `MLFLOW_TRACKING_URI=http://localhost:5000`. Для общего
+доступа задайте `AGROVISION_TRACKING_BIND` адресом согласованного частного
+интерфейса сервера и передайте коллегам `http://<адрес>:5000` через этот
+интерфейс. Запуск обучения с подготовленным датасетом:
+
+```sh
+MLFLOW_TRACKING_URI=http://localhost:5000 python -m src.ml.train \
+  --config configs/unet-weighted.json --output models/tracking-run
+```
+
+На странице эксперимента AgroVision отображаются параметры, метрики по
+эпохам, итоговые метрики и файлы `unet.pt` и `metrics.json`.
+
+Пакетный запуск Prefect работает в локальном режиме. Для запуска на CPU
+из корня проекта в виртуальном окружении Python 3.12:
+
+```sh
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt -r requirements-ops.txt
+python -m flows.batch data/batch-demo/fields.json data/run-baseline
+python -m flows.batch data/batch-demo/fields.json data/run-model \
+  --method model --weights models/unet-weighted-v1/unet.pt
+```
+
+Укажите новый каталог запуска. Результат содержит каталог каждого поля
+и `summary.csv`. Если обработка поля завершится ошибкой, Prefect
+покажет состояние Failed, а сообщение укажет ID поля. Пакетный модуль
+публикует каталог результата только после обработки всех полей.
+
+### Тесты
+
+```sh
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-ml.txt -r requirements-api.txt httpx==0.28.1 pytest==8.4.2
+python -m pytest -q
+```
+
+Тесты на PR создают GeoTIFF и тестовые веса локально. Для приёмки
+запустите оба метода на демонстрационном поле, сверьте цифры с `demo.py`
+и откройте скачанный GeoJSON.
