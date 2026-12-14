@@ -10,7 +10,6 @@ from fastapi import FastAPI, Form, HTTPException, UploadFile
 from rasterio.errors import RasterioError
 from shapely.errors import GEOSException
 
-
 from src.geo.field import field_geometry
 from src.ml.predict import predict
 

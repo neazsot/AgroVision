@@ -1,0 +1,6 @@
+outs:
+- md5: bcbba7f511a6bfa6afeac82ecb78aeea.dir
+  size: 136027
+  nfiles: 3
+  hash: md5
+  path: unet-weighted-v1

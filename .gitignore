@@ -1,5 +1,7 @@
 __pycache__/
 .venv/
 .env
-/data/
-/models/
+/data/*
+!/data/*.dvc
+/models/*
+!/models/*.dvc
