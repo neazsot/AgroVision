@@ -1,0 +1,6 @@
+outs:
+- md5: 2eac1ec0cdb44a092ab0197c0650c572.dir
+  size: 83165
+  nfiles: 7
+  hash: md5
+  path: batch-demo

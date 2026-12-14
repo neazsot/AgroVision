@@ -1,0 +1,1 @@
+{"seed": 42, "epochs": 20, "batch_size": 4, "learning_rate": 0.001, "probability_threshold": 0.5}
