@@ -265,14 +265,14 @@ Git хранит метаданные DVC для `data/example`, `data/batch-dem
 `models/unet-weighted-v1`. При переключении версии Git используйте
 `dvc pull`, чтобы получить объекты соответствующего коммита.
 
-В чистой Git-копии установите DVC (`python -m pip install dvc==3.63.0`).
+В чистой Git-копии установите DVC (`python -m pip install -r requirements-dvc.txt`).
 Для локальной проверки можно распаковать подготовленный архив DVC-объектов
-в отдельный каталог. В его корне должно находиться `files/md5/`.
+в соседний каталог `dvc-remote`. В его корне должно находиться `files/md5/`.
 Если команда использует общее DVC-хранилище, укажите его согласованный
 адрес и при необходимости установите драйвер выбранного хранилища.
 
 ```sh
-dvc remote add --local -d demo "/absolute/path/to/dvc-remote"
+dvc remote add --local -d demo ../dvc-remote
 dvc pull
 dvc status
 ```

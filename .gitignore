@@ -1,7 +1,8 @@
 __pycache__/
 .venv/
 .env
-/data/*
+# Ignore entries inside data and models so DVC can scan both directories.
+/data/?*
 !/data/*.dvc
-/models/*
+/models/?*
 !/models/*.dvc

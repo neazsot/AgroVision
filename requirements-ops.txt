@@ -1,3 +1,3 @@
 prefect==3.4.24
 -r requirements-tracking.txt
-dvc==3.63.0
+-r requirements-dvc.txt
