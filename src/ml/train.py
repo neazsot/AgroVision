@@ -70,6 +70,10 @@ def train(dataset, output, config):
     model = SmallUNet()
     optimizer = torch.optim.Adam(model.parameters(), lr=config["learning_rate"])
     threshold = config["probability_threshold"]
+    positive_weight = float(config.get("positive_weight", 1.0))
+    if not np.isfinite(positive_weight) or positive_weight <= 0:
+        raise ValueError("Вес положительного класса должен быть конечным и больше нуля")
+    class_weight = torch.tensor(positive_weight)
     history = []
     best_dice = -1
     mlflow.log_params({**config, "dataset_sha256": hashlib.sha256(manifest).hexdigest(),
@@ -83,7 +87,7 @@ def train(dataset, output, config):
             logits = model(images)[valid]
             prob = logits.sigmoid()
             dice_loss = 1 - (2 * (prob * target).sum() + 1) / (prob.sum() + target.sum() + 1)
-            loss = binary_cross_entropy_with_logits(logits, target) + dice_loss
+            loss = binary_cross_entropy_with_logits(logits, target, pos_weight=class_weight) + dice_loss
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
