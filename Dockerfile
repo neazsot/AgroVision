@@ -4,7 +4,9 @@ WORKDIR /opt/agrovision
 
 FROM base AS api
 COPY requirements.txt requirements-api.txt ./
-RUN pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu && \
+RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 && \
+    rm -rf /var/lib/apt/lists/* && \
+    pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements.txt -r requirements-api.txt
 COPY src src
 COPY configs configs
