@@ -11,13 +11,13 @@ from src.geo.baseline import classify_ndvi
 from src.geo.ndvi import calculate_ndvi
 
 
-def build(folder, destination, config, quantile):
+def build(folder, destination, config, quantile, *, parcels_path=None, skip_empty=False):
     if destination.exists():
         raise FileExistsError(destination)
     item = json.loads((folder / "item.json").read_text())
     if item["id"] != config["scene"]:
         raise ValueError("Сцена отличается от указанной в разбиении")
-    parcels = json.loads((folder / "parcels.geojson").read_text())["features"]
+    parcels = json.loads((parcels_path or folder / "parcels.geojson").read_text())["features"]
     by_id = {p["id"]: p for p in parcels}
     seen = set()
     with rasterio.open(folder / "red.tif") as src:
@@ -43,6 +43,9 @@ def build(folder, destination, config, quantile):
                 ndvi = calculate_ndvi(*bands, clear & inside)
                 mask, threshold = classify_ndvi(ndvi, quantile)
                 if threshold is None:
+                    if skip_empty:
+                        manifest.setdefault("empty_fields", []).append(fid)
+                        continue
                     raise ValueError(f"Нет валидных пикселей: {fid}")
                 image = np.where(mask != 255, bands, 0).astype(np.float32)
                 tiles = []
