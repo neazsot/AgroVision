@@ -21,5 +21,6 @@ COPY app app
 CMD ["streamlit", "run", "app/main.py", "--server.address=0.0.0.0", "--server.headless=true"]
 
 FROM base AS tracking
-RUN pip install --no-cache-dir mlflow==2.22.2
+COPY requirements-tracking.txt ./
+RUN pip install --no-cache-dir -r requirements-tracking.txt
 CMD ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////tracking/mlflow.db", "--serve-artifacts", "--artifacts-destination", "/tracking/artifacts"]
