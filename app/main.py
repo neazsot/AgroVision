@@ -10,6 +10,7 @@ from streamlit_folium import st_folium
 from src.geo.field import field_geometry
 
 ROOT = Path(__file__).resolve().parents[1]
+LOCAL = os.getenv("AGROVISION_LOCAL") == "1"
 API_URL = os.environ.get("AGROVISION_API_URL", "http://127.0.0.1:8000").rstrip("/")
 
 
@@ -42,19 +43,29 @@ def show_result(geometry, result):
     elif not zones["features"]:
         st.info("Зоны относительно низкого NDVI не обнаружены.")
 
-    map_view = folium.Map()
-    boundary = folium.GeoJson(
-        geometry, name="Граница поля",
-        style_function=lambda _: {"color": "#175b9e", "weight": 3, "fillOpacity": 0.05},
-    ).add_to(map_view)
-    if zones["features"]:
-        folium.GeoJson(
-            zones, name="Зоны относительно низкого NDVI",
-            style_function=lambda _: {"color": "#9d3e12", "fillColor": "#f58232", "fillOpacity": 0.64},
+    if LOCAL:
+        left, right = st.columns(2)
+        left.image(result["preview"])
+        right.subheader("Карта зон")
+        right.markdown("🟧 Ниже порога NDVI  \n🟩 Остальная пригодная площадь  \n⬜ Нет данных или вне поля")
+        if summary["threshold"] is not None:
+            right.write(f"Порог NDVI · {summary['threshold']:.4f}")
+        right.caption("Порог — 10-й процентиль по полю. Даже у здорового посева около 10% пикселей могут оказаться ниже него.")
+        right.download_button("Скачать NDVI · GeoTIFF", result["ndvi"], "ndvi.tif", "image/tiff")
+    else:
+        map_view = folium.Map()
+        boundary = folium.GeoJson(
+            geometry, name="Граница поля",
+            style_function=lambda _: {"color": "#175b9e", "weight": 3, "fillOpacity": 0.05},
         ).add_to(map_view)
-    folium.LayerControl().add_to(map_view)
-    map_view.fit_bounds(boundary.get_bounds())
-    st_folium(map_view, height=510, use_container_width=True, returned_objects=[], key="result-map")
+        if zones["features"]:
+            folium.GeoJson(
+                zones, name="Зоны относительно низкого NDVI",
+                style_function=lambda _: {"color": "#9d3e12", "fillColor": "#f58232", "fillOpacity": 0.64},
+            ).add_to(map_view)
+        folium.LayerControl().add_to(map_view)
+        map_view.fit_bounds(boundary.get_bounds())
+        st_folium(map_view, height=510, use_container_width=True, returned_objects=[], key="result-map")
 
     st.caption("Зоны относительно низкого NDVI внутри выбранного поля. Для определения причины нужны дополнительные наблюдения.")
     zones_column, summary_column = st.columns(2)
@@ -64,17 +75,20 @@ def show_result(geometry, result):
 
 st.set_page_config(page_title="AgroVision", layout="wide")
 st.title("AgroVision")
+if LOCAL:
+    st.caption("Локальный анализ · Sentinel-2 · 10 м · Пороговый метод")
 source = st.radio("Источник", ["Готовый пример", "Свои файлы"], horizontal=True)
 if source == "Свои файлы":
     image = st.file_uploader("Снимок GeoTIFF (B4, B8)", type=["tif", "tiff"])
     field = st.file_uploader("Граница поля WGS84", type=["geojson", "json"])
 else:
     st.caption("Флеволанд · 15 июня 2025")
-    image = ROOT / "data/example/image.tif"
-    field = ROOT / "data/example/field.geojson"
+    folder = ROOT / ("examples/demo" if LOCAL else "data/example")
+    image = folder / "image.tif"
+    field = folder / "field.geojson"
 
 methods = {"Пороговый метод": "baseline", "U-Net": "model"}
-label = st.radio("Метод", list(methods), horizontal=True)
+label = "Пороговый метод" if LOCAL else st.radio("Метод", list(methods), horizontal=True)
 selection = (source, methods[label], getattr(image, "file_id", None), getattr(field, "file_id", None))
 if st.button("Рассчитать", type="primary", disabled=image is None or field is None):
     st.session_state.pop("prediction", None)
@@ -82,8 +96,15 @@ if st.button("Рассчитать", type="primary", disabled=image is None or f
         with st.spinner("Расчёт зон…"):
             image_bytes = image.read_bytes() if isinstance(image, Path) else image.getvalue()
             field_bytes = field.read_bytes() if isinstance(field, Path) else field.getvalue()
-            result = calculate(image_bytes, field_bytes, methods[label])
-            geometry = field_geometry(json.loads(field_bytes.decode("utf-8-sig")))
+            try:
+                geometry = field_geometry(json.loads(field_bytes.decode("utf-8-sig")))
+            except (ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+                raise ValueError("Проверьте GeoJSON одного поля в WGS84.") from exc
+            if LOCAL:
+                from app.local import calculate_local
+                result = calculate_local(image_bytes, geometry)
+            else:
+                result = calculate(image_bytes, field_bytes, methods[label])
             st.session_state.prediction = (selection, geometry, result)
     except FileNotFoundError:
         st.error("Файлы готового примера отсутствуют. Получите демонстрационные данные или загрузите свои файлы.")
