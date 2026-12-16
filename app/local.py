@@ -10,14 +10,14 @@ from PIL import Image
 from src.ml.predict import predict
 
 
-def calculate_local(image, geometry):
+def calculate_local(image, geometry, model=None):
     with TemporaryDirectory() as folder:
         root = Path(folder)
         photo, field, out = root / "input.tif", root / "field.json", root / "out"
         photo.write_bytes(image)
         field.write_text(json.dumps(geometry))
         try:
-            summary = predict(photo, field, None, out)
+            summary = predict(photo, field, model, out)
         except rasterio.errors.RasterioError as exc:
             raise ValueError("Проверьте GeoTIFF и его проекцию.") from exc
         with rasterio.open(out / "mask.tif") as src:

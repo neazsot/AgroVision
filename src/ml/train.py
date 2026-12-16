@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import mlflow
 import numpy as np
 import torch
 from torch.nn.functional import binary_cross_entropy_with_logits
@@ -58,7 +57,7 @@ def evaluate(model, loader, threshold):
     return scores(sum(counts.values())), {field: scores(c) for field, c in counts.items()}
 
 
-def train(dataset, output, config):
+def train(dataset, output, config, *, tracker=None, progress=None):
     torch.manual_seed(config["seed"])
     torch.use_deterministic_algorithms(True)
     torch.set_num_threads(2)
@@ -76,8 +75,9 @@ def train(dataset, output, config):
     class_weight = torch.tensor(positive_weight)
     history = []
     best_dice = -1
-    mlflow.log_params({**config, "dataset_sha256": hashlib.sha256(manifest).hexdigest(),
-                       "torch_version": str(torch.__version__), "selection": "validation_dice"})
+    if tracker:
+        tracker.log_params({**config, "dataset_sha256": hashlib.sha256(manifest).hexdigest(),
+                            "torch_version": str(torch.__version__), "selection": "validation_dice"})
     for epoch in range(1, config["epochs"] + 1):
         model.train()
         losses = []
@@ -94,7 +94,10 @@ def train(dataset, output, config):
             losses.append(loss.item())
         val, _ = evaluate(model, loaders["validation"], threshold)
         stats = {"train_loss": float(np.mean(losses)), "validation_dice": val["dice"]}
-        mlflow.log_metrics(stats, step=epoch)
+        if tracker:
+            tracker.log_metrics(stats, step=epoch)
+        if progress:
+            progress(epoch, stats)
         history.append({"epoch": epoch, **stats})
         if val["dice"] > best_dice:
             best_epoch, best_dice = epoch, val["dice"]
@@ -102,17 +105,22 @@ def train(dataset, output, config):
                         "probability_threshold": threshold}, output / "unet.pt")
     model.load_state_dict(torch.load(output / "unet.pt", weights_only=True)["state_dict"])
     test, by_field = evaluate(model, loaders["test"], threshold)
-    mlflow.log_metrics({f"test_{key}": value for key, value in test.items()})
+    if tracker:
+        tracker.log_metrics({f"test_{key}": value for key, value in test.items()})
     report = {"config": config, "best_epoch": best_epoch, "validation_dice": best_dice,
               "history": history, "test": test, "test_fields": by_field,
               "dataset_sha256": hashlib.sha256(manifest).hexdigest(),
-              "mlflow_run": mlflow.active_run().info.run_id}
+              "mlflow_run": tracker.active_run().info.run_id if tracker else None}
     (output / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
-    mlflow.log_artifacts(str(output))
-    print(json.dumps({key: report[key] for key in ("best_epoch", "validation_dice", "test")}))
+    if tracker:
+        tracker.log_artifacts(str(output))
+    return report
+
 
 
 if __name__ == "__main__":
+    import mlflow
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=Path("data/field_dataset"))
     parser.add_argument("--output", type=Path, default=Path("models/unet-v1"))
@@ -126,5 +134,6 @@ if __name__ == "__main__":
     with TemporaryDirectory(dir=args.output.parent) as tmp, mlflow.start_run():
         result = Path(tmp) / "run"
         result.mkdir()
-        train(args.dataset, result, json.loads(args.config.read_text()))
+        report = train(args.dataset, result, json.loads(args.config.read_text()), tracker=mlflow)
+        print(json.dumps({key: report[key] for key in ("best_epoch", "validation_dice", "test")}))
         result.rename(args.output)

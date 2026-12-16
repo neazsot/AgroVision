@@ -1,3 +1,4 @@
+import subprocess
 import json
 import os
 from pathlib import Path
@@ -47,10 +48,12 @@ def show_result(geometry, result):
         left, right = st.columns(2)
         left.image(result["preview"])
         right.subheader("Карта зон")
-        right.markdown("🟧 Ниже порога NDVI  \n🟩 Остальная пригодная площадь  \n⬜ Нет данных или вне поля")
-        if summary["threshold"] is not None:
+        right.markdown("🟧 Зоны низкого NDVI  \n🟩 Остальная пригодная площадь  \n⬜ Нет данных или вне поля")
+        if summary["method"] == "model":
+            right.write(f"Порог вероятности U-Net · {summary['threshold']:.2f}")
+        elif summary["threshold"] is not None:
             right.write(f"Порог NDVI · {summary['threshold']:.4f}")
-        right.caption("Порог — 10-й процентиль по полю. Даже у здорового посева около 10% пикселей могут оказаться ниже него.")
+            right.caption("Порог — 10-й процентиль по полю. Даже у здорового посева около 10% пикселей могут оказаться ниже него.")
         right.download_button("Скачать NDVI · GeoTIFF", result["ndvi"], "ndvi.tif", "image/tiff")
     else:
         map_view = folium.Map()
@@ -76,7 +79,11 @@ def show_result(geometry, result):
 st.set_page_config(page_title="AgroVision", layout="wide")
 st.title("AgroVision")
 if LOCAL:
-    st.caption("Локальный анализ · Sentinel-2 · 10 м · Пороговый метод")
+    from app.training import MODELS, ensure_torch, training_page
+    if st.radio("Раздел", ["Анализ", "Обучение"], horizontal=True) == "Обучение":
+        training_page()
+        st.stop()
+    st.caption("Локальный анализ · Sentinel-2 · 10 м")
 source = st.radio("Источник", ["Готовый пример", "Свои файлы"], horizontal=True)
 if source == "Свои файлы":
     image = st.file_uploader("Снимок GeoTIFF (B4, B8)", type=["tif", "tiff"])
@@ -88,8 +95,16 @@ else:
     field = folder / "field.geojson"
 
 methods = {"Пороговый метод": "baseline", "U-Net": "model"}
-label = "Пороговый метод" if LOCAL else st.radio("Метод", list(methods), horizontal=True)
-selection = (source, methods[label], getattr(image, "file_id", None), getattr(field, "file_id", None))
+model = None
+if LOCAL:
+    weights = sorted(MODELS.glob("*/unet.pt"), reverse=True)
+    if not weights:
+        methods.pop("U-Net")
+        st.caption("Чтобы добавить U-Net, перейдите в раздел «Обучение».")
+label = st.radio("Метод", list(methods), horizontal=True)
+if LOCAL and label == "U-Net":
+    model = st.selectbox("Веса", weights, format_func=lambda path: path.parent.name)
+selection = (source, model, methods[label], getattr(image, "file_id", None), getattr(field, "file_id", None))
 if st.button("Рассчитать", type="primary", disabled=image is None or field is None):
     st.session_state.pop("prediction", None)
     try:
@@ -102,7 +117,9 @@ if st.button("Рассчитать", type="primary", disabled=image is None or f
                 raise ValueError("Проверьте GeoJSON одного поля в WGS84.") from exc
             if LOCAL:
                 from app.local import calculate_local
-                result = calculate_local(image_bytes, geometry)
+                if model:
+                    ensure_torch()
+                result = calculate_local(image_bytes, geometry, model)
             else:
                 result = calculate(image_bytes, field_bytes, methods[label])
             st.session_state.prediction = (selection, geometry, result)
@@ -110,7 +127,7 @@ if st.button("Рассчитать", type="primary", disabled=image is None or f
         st.error("Файлы готового примера отсутствуют. Получите демонстрационные данные или загрузите свои файлы.")
     except requests.RequestException:
         st.error("API недоступен или не ответил вовремя. Повторите расчёт после проверки сервиса.")
-    except ValueError as exc:
+    except (ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         st.error(str(exc))
 
 prediction = st.session_state.get("prediction")
