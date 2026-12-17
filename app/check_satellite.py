@@ -43,3 +43,21 @@ class SatelliteTests(unittest.TestCase):
     def test_missing_scene(self, search):
         with self.assertRaisesRegex(ValueError, "нет сцены"):
             fetch(Point(5, 52).buffer(0.001).__geo_interface__, [date.today()], 0)
+
+    def test_demo_without_network(self):
+        from src.geo.satellite import demo_scenes
+
+        scenes = demo_scenes([date(2025, 6, 12), date(2025, 6, 30)])
+        common, means = summarize(scenes)
+        self.assertEqual(common.sum(), 523)
+        self.assertAlmostEqual(means[1] - means[0], -0.153, places=3)
+
+    def test_catalog_timeout(self):
+        import requests
+
+        with patch("src.geo.satellite.search", side_effect=requests.ReadTimeout), patch(
+            "src.geo.satellite.bucket_search", return_value=[]
+        ) as backup:
+            with self.assertRaisesRegex(ValueError, "нет сцены"):
+                fetch(Point(5, 52).buffer(0.001).__geo_interface__, [date.today()], 0)
+            backup.assert_called_once()

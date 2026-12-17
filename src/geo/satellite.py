@@ -1,6 +1,11 @@
 """Small, co-registered Sentinel-2 COG windows from Earth Search."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+
+import mgrs
 from threading import BoundedSemaphore
 from urllib.parse import urlparse
 
@@ -19,6 +24,66 @@ CATALOG = "https://earth-search.aws.element84.com/v1/search"
 GATE = BoundedSemaphore(1)
 
 
+BUCKET = "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com"
+
+
+def bucket_search(bounds, day, radius):
+    """Look up STAC metadata directly in the public C1 bucket, bypassing Earth Search."""
+    w, s, e, n = bounds
+    lat, lon = (s + n) / 2, (w + e) / 2
+    if not -80 <= lat <= 84:
+        raise ValueError("Резервный поиск доступен между 80° ю. ш. и 84° с. ш.")
+    tile = mgrs.MGRS().toMGRS(lat, lon, MGRSPrecision=0)
+    root = f"sentinel-2-c1-l2a/{int(tile[:2])}/{tile[2]}/{tile[3:]}"
+    lo, hi = day - timedelta(days=radius), day + timedelta(days=radius)
+    months = {(d.year, d.month) for d in (lo, day, hi)}
+    candidates = []
+    for year, month in sorted(months):
+        prefix = f"{root}/{year}/{month}/"
+        listing = requests.get(
+            BUCKET + "/",
+            params={"list-type": 2, "prefix": prefix, "delimiter": "/"},
+            timeout=(5, 15),
+        )
+        listing.raise_for_status()
+        for elem in ET.fromstring(listing.content).findall(
+            ".//{*}CommonPrefixes/{*}Prefix"
+        ):
+            folder = elem.text or ""
+            match = re.fullmatch(
+                re.escape(prefix) + r"(S2[A-Z]_T[A-Z0-9]+_(\d{8})T\d{6}_L2A)/", folder
+            )
+            if not match:
+                continue
+            actual = datetime.strptime(match[2], "%Y%m%d").date()
+            if lo <= actual <= hi:
+                candidates.append((abs((actual - day).days), folder, match[1]))
+    items = []
+    for _, folder, name in sorted(candidates)[:8]:
+        response = requests.get(f"{BUCKET}/{folder}{name}.json", timeout=(5, 15))
+        response.raise_for_status()
+        item = response.json()
+        if lo.isoformat() <= item["properties"]["datetime"][:10] <= hi.isoformat():
+            items.append(item)
+    return items
+
+
+def demo_scenes(dates):
+    folder = Path(__file__).resolve().parents[2] / "examples/demo"
+    scenes = []
+    for day in dates:
+        with np.load(folder / f"{day}.npz", allow_pickle=False) as data:
+            scenes.append(
+                dict(
+                    id=str(data["id"]),
+                    date=day.isoformat(),
+                    ndvi=data["ndvi"],
+                    inside=data["inside"],
+                )
+            )
+    return scenes
+
+
 def search(bounds, day, radius):
     lo, hi = day - timedelta(days=radius), day + timedelta(days=radius)
     response = requests.get(
@@ -29,7 +94,7 @@ def search(bounds, day, radius):
             "datetime": f"{lo}T00:00:00Z/{hi}T23:59:59Z",
             "limit": 100,
         },
-        timeout=(6, 25),
+        timeout=(5, 12),
     )
     response.raise_for_status()
     return response.json()["features"]
@@ -98,6 +163,7 @@ def fetch(document, dates, radius):
     if e - w > 1 or n - s > 0.11:
         raise ValueError("Обведите одно поле размером до 10 км.")
     scenes, grid = [], None
+    backup = False
     with GATE, rasterio.Env(
         GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
         GDAL_HTTP_TIMEOUT="25",
@@ -106,7 +172,18 @@ def fetch(document, dates, radius):
         GDAL_HTTP_MAX_RETRY="1",
     ):
         for day in dates:
-            items = search(field.bounds, day, radius)
+            if not backup:
+                try:
+                    items = search(field.bounds, day, radius)
+                except requests.RequestException:
+                    backup = True
+            if backup:
+                try:
+                    items = bucket_search(field.bounds, day, radius)
+                except (requests.RequestException, ET.ParseError) as exc:
+                    raise ValueError(
+                        "Earth Search и резервный каталог AWS недоступны. Выберите пример с сохранёнными снимками или проверьте доступ к сети."
+                    ) from exc
             items = [i for i in items if shape(i["geometry"]).covers(field)]
 
             def rank(i):
@@ -121,6 +198,7 @@ def fetch(document, dates, radius):
             for item in sorted(items, key=rank)[:4]:
                 scene, grid = load(item, geometry, grid)
                 if np.isfinite(scene["ndvi"]).any():
+                    scene["backup"] = backup
                     scenes.append(scene)
                     break
             else:

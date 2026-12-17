@@ -12,10 +12,12 @@ from shapely.geometry import shape
 from streamlit_folium import st_folium
 
 from app.report import COLORS, LABELS, preview, report
-from src.geo.satellite import fetch, summarize
+from src.geo.satellite import demo_scenes, fetch, summarize
 
 
 def results(scenes, geometry, dates):
+    if any(item.get("backup") for item in scenes):
+        st.info("Earth Search не ответил. Снимки получены напрямую из архива AWS.")
     common, means = summarize(scenes)
     area = common.sum() / 100
     coverage = common.sum() / scenes[0]["inside"].sum()
@@ -146,7 +148,12 @@ def map_page():
         geometry = (drawings[-1]["geometry"] if drawings else None) if draw else demo
         if draw and len(drawings) > 1:
             st.info("Расчёт для последнего контура.")
-    token = json.dumps([geometry, list(map(str, dates)), radius])
+    saved = not draw and all(
+        day in (date(2025, 6, 12), date(2025, 6, 30)) for day in dates
+    )
+    if saved:
+        saved = right.checkbox("Использовать сохранённые снимки примера", value=True)
+    token = json.dumps([geometry, list(map(str, dates)), radius, saved])
     if right.button(
         "Получить снимки",
         type="primary",
@@ -159,7 +166,7 @@ def map_page():
             return
         try:
             with st.spinner("Ищем сцены и загружаем фрагменты Sentinel-2…"):
-                scenes = fetch(geometry, dates, radius)
+                scenes = demo_scenes(dates) if saved else fetch(geometry, dates, radius)
                 summarize(scenes)
                 st.session_state.sat = (token, scenes)
         except ValueError as exc:
@@ -171,10 +178,14 @@ def map_page():
             OSError,
         ) as exc:
             st.error(
-                "Не удалось получить сцену Sentinel-2. Проверьте интернет или повторите запрос."
+                "Не удалось скачать данные Sentinel-2. Для проверки выберите «Пример · Флеволанд», 12 и 30 июня 2025 года и сохранённые снимки."
             )
             print(exc)
     if st.session_state.get("sat", (None,))[0] == token:
+        if saved:
+            st.caption(
+                "Использованы сохранённые данные Sentinel-2 для поля во Флеволанде."
+            )
         results(st.session_state.sat[1], geometry, dates)
     st.caption(
         "Подложка служит для выбора поля. Данные расчёта — Copernicus Sentinel-2 L2A через Earth Search. До 10 км по каждой стороне."
