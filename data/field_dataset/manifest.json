@@ -1,0 +1,619 @@
+{
+  "scene": "S2A_T31UFU_20250615T105325_L2A",
+  "date": "2025-06-15T10:56:36.954000Z",
+  "quantile": 0.1,
+  "tile_size": 128,
+  "grid": {
+    "crs": "EPSG:32631",
+    "transform": [
+      10.0,
+      0.0,
+      674280.0,
+      0.0,
+      -10.0,
+      5824210.0
+    ]
+  },
+  "fields": [
+    {
+      "id": "brp_gewas.b60bc318-31b5-4794-9f48-a3dad92e35cd",
+      "split": "train",
+      "crop": "Tarwe, winter-",
+      "threshold": 0.8450562834739686,
+      "valid": 2302,
+      "low": 231,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.b60bc318-31b5-4794-9f48-a3dad92e35cd_0_0.npz",
+          "row": 499,
+          "col": 43
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.0b136dfe-d4b5-476c-9607-f6f5e05656f2",
+      "split": "train",
+      "crop": "Uien, gele zaai-",
+      "threshold": 0.12563776075839997,
+      "valid": 1229,
+      "low": 123,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.0b136dfe-d4b5-476c-9607-f6f5e05656f2_0_0.npz",
+          "row": 575,
+          "col": 496
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.a6e67a57-186a-4114-aba7-eec257ea18bb",
+      "split": "train",
+      "crop": "Winterpeen, productie",
+      "threshold": 0.548707902431488,
+      "valid": 1037,
+      "low": 104,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.a6e67a57-186a-4114-aba7-eec257ea18bb_0_0.npz",
+          "row": 568,
+          "col": 448
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.0256a4b1-3ce8-4e7e-862c-e7edcb2ab0b5",
+      "split": "train",
+      "crop": "Tarwe, winter-",
+      "threshold": 0.8612309098243713,
+      "valid": 1021,
+      "low": 102,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.0256a4b1-3ce8-4e7e-862c-e7edcb2ab0b5_0_0.npz",
+          "row": 619,
+          "col": 306
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.0513665c-89ba-4ae3-8ca9-f8e86ff968d7",
+      "split": "train",
+      "crop": "Aardappelen, consumptie",
+      "threshold": 0.672849464416504,
+      "valid": 1017,
+      "low": 102,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.0513665c-89ba-4ae3-8ca9-f8e86ff968d7_0_0.npz",
+          "row": 418,
+          "col": 319
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.cba7843c-23f9-411c-8619-7fe0eff3c8bb",
+      "split": "train",
+      "crop": "Tarwe, winter-",
+      "threshold": 0.8642840623855591,
+      "valid": 999,
+      "low": 100,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.cba7843c-23f9-411c-8619-7fe0eff3c8bb_0_0.npz",
+          "row": 569,
+          "col": 304
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.97e5d535-be93-4eac-a004-7397e9bfeb72",
+      "split": "train",
+      "crop": "Aardappelen, consumptie",
+      "threshold": 0.8087106049060822,
+      "valid": 996,
+      "low": 100,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.97e5d535-be93-4eac-a004-7397e9bfeb72_0_0.npz",
+          "row": 621,
+          "col": 225
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.75a6020c-d078-4a45-a20b-0e4005b75eb4",
+      "split": "train",
+      "crop": "Uien, gele zaai-",
+      "threshold": 0.5147911906242371,
+      "valid": 886,
+      "low": 89,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.75a6020c-d078-4a45-a20b-0e4005b75eb4_0_0.npz",
+          "row": 688,
+          "col": 355
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.ed320472-82de-4990-848c-d4b421d7487c",
+      "split": "train",
+      "crop": "Bieten, suiker-",
+      "threshold": 0.8196969628334045,
+      "valid": 851,
+      "low": 85,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.ed320472-82de-4990-848c-d4b421d7487c_0_0.npz",
+          "row": 646,
+          "col": 342
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.6aa8d5e8-ddc6-40da-891f-5c1bbe8fd78e",
+      "split": "train",
+      "crop": "Winterpeen, productie",
+      "threshold": 0.10427661910653115,
+      "valid": 820,
+      "low": 82,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.6aa8d5e8-ddc6-40da-891f-5c1bbe8fd78e_0_0.npz",
+          "row": 551,
+          "col": 328
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.838304b0-77f1-4320-b07b-8f0db117f3d3",
+      "split": "train",
+      "crop": "Aardappelen, consumptie",
+      "threshold": 0.709345954656601,
+      "valid": 818,
+      "low": 82,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.838304b0-77f1-4320-b07b-8f0db117f3d3_0_0.npz",
+          "row": 656,
+          "col": 407
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.e155f331-c73d-4b43-b751-eb46d0e1b9d4",
+      "split": "train",
+      "crop": "Witlofwortel, productie",
+      "threshold": 0.09720254316926003,
+      "valid": 786,
+      "low": 79,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.e155f331-c73d-4b43-b751-eb46d0e1b9d4_0_0.npz",
+          "row": 536,
+          "col": 275
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.9c1ab63c-10b1-49c0-b9a7-3fcb015291f5",
+      "split": "train",
+      "crop": "Aardappelen, poot NAK",
+      "threshold": 0.8501177191734314,
+      "valid": 744,
+      "low": 75,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.9c1ab63c-10b1-49c0-b9a7-3fcb015291f5_0_0.npz",
+          "row": 589,
+          "col": 428
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.1bc7c0f2-c295-430c-a869-7abe0cad61ac",
+      "split": "train",
+      "crop": "Stamsperziebonen (=stamslabonen), productie",
+      "threshold": 0.13344983756542206,
+      "valid": 708,
+      "low": 71,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.1bc7c0f2-c295-430c-a869-7abe0cad61ac_0_0.npz",
+          "row": 652,
+          "col": 173
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.9605ea49-56cd-487d-9ada-3e2bff28eca2",
+      "split": "train",
+      "crop": "Bieten, suiker-",
+      "threshold": 0.7282787978649139,
+      "valid": 704,
+      "low": 71,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.9605ea49-56cd-487d-9ada-3e2bff28eca2_0_0.npz",
+          "row": 599,
+          "col": 268
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.5cee115e-86d5-42da-8805-275d7c8dd252",
+      "split": "train",
+      "crop": "Tarwe, zomer-",
+      "threshold": 0.8434342443943024,
+      "valid": 684,
+      "low": 69,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.5cee115e-86d5-42da-8805-275d7c8dd252_0_0.npz",
+          "row": 637,
+          "col": 200
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.71c6a468-82d9-4ddf-a7e9-ad0f65f1fa2e",
+      "split": "train",
+      "crop": "Spinazie, productie",
+      "threshold": 0.579849374294281,
+      "valid": 647,
+      "low": 65,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.71c6a468-82d9-4ddf-a7e9-ad0f65f1fa2e_0_0.npz",
+          "row": 657,
+          "col": 212
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.3ef7805d-e75e-49f4-a012-d8beec54d74c",
+      "split": "train",
+      "crop": "Peren. Aangeplant voorafgaande aan lopende seizoen.",
+      "threshold": 0.7889849245548248,
+      "valid": 646,
+      "low": 65,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.3ef7805d-e75e-49f4-a012-d8beec54d74c_0_0.npz",
+          "row": 532,
+          "col": 459
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.d080523b-ff58-469e-b28a-136f4e6faa6e",
+      "split": "train",
+      "crop": "Spinazie, productie",
+      "threshold": 0.16598849296569823,
+      "valid": 632,
+      "low": 64,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.d080523b-ff58-469e-b28a-136f4e6faa6e_0_0.npz",
+          "row": 609,
+          "col": 160
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.830d0174-714c-4acf-a6fe-b7b02529a92c",
+      "split": "train",
+      "crop": "Peren. Aangeplant voorafgaande aan lopende seizoen.",
+      "threshold": 0.690105676651001,
+      "valid": 632,
+      "low": 64,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.830d0174-714c-4acf-a6fe-b7b02529a92c_0_0.npz",
+          "row": 507,
+          "col": 443
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.4532fb98-d642-4a18-8be7-2d8c3f2e8668",
+      "split": "train",
+      "crop": "Aardappelen, consumptie",
+      "threshold": 0.8416344344615936,
+      "valid": 604,
+      "low": 61,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.4532fb98-d642-4a18-8be7-2d8c3f2e8668_0_0.npz",
+          "row": 558,
+          "col": 348
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.f378e009-d8f7-4739-a2bc-b2b18fdd570f",
+      "split": "train",
+      "crop": "Winterpeen, productie",
+      "threshold": 0.11725912690162658,
+      "valid": 594,
+      "low": 60,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.f378e009-d8f7-4739-a2bc-b2b18fdd570f_0_0.npz",
+          "row": 572,
+          "col": 134
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.09405339-99b7-4571-8ba6-a5784fa229c2",
+      "split": "train",
+      "crop": "Gerst, zomer-",
+      "threshold": 0.17915122359991073,
+      "valid": 564,
+      "low": 57,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.09405339-99b7-4571-8ba6-a5784fa229c2_0_0.npz",
+          "row": 582,
+          "col": 165
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.109fa152-6b33-4baa-a2bb-cf5a678fbdc5",
+      "split": "train",
+      "crop": "Winterpeen, productie",
+      "threshold": 0.10179071724414826,
+      "valid": 550,
+      "low": 55,
+      "tiles": [
+        {
+          "path": "train/brp_gewas.109fa152-6b33-4baa-a2bb-cf5a678fbdc5_0_0.npz",
+          "row": 536,
+          "col": 352
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.cb530595-3a7c-4c26-aa77-5720d3b4a78c",
+      "split": "validation",
+      "crop": "Broccoli, productie",
+      "threshold": 0.2527821660041809,
+      "valid": 487,
+      "low": 49,
+      "tiles": [
+        {
+          "path": "validation/brp_gewas.cb530595-3a7c-4c26-aa77-5720d3b4a78c_0_0.npz",
+          "row": 326,
+          "col": 408
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.c9e967b4-88d8-4273-b503-40d7db5ddeb3",
+      "split": "validation",
+      "crop": "Sojabonen",
+      "threshold": 0.08881020694971084,
+      "valid": 482,
+      "low": 49,
+      "tiles": [
+        {
+          "path": "validation/brp_gewas.c9e967b4-88d8-4273-b503-40d7db5ddeb3_0_0.npz",
+          "row": 330,
+          "col": 375
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.ad30772a-8966-4d81-af13-91c5da61e57a",
+      "split": "validation",
+      "crop": "Witlofwortel, productie",
+      "threshold": 0.09889133796095848,
+      "valid": 482,
+      "low": 49,
+      "tiles": [
+        {
+          "path": "validation/brp_gewas.ad30772a-8966-4d81-af13-91c5da61e57a_0_0.npz",
+          "row": 323,
+          "col": 425
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.11f48a3b-afd2-4f78-a210-55ec30461871",
+      "split": "validation",
+      "crop": "Spinazie, productie",
+      "threshold": 0.09657480865716934,
+      "valid": 473,
+      "low": 48,
+      "tiles": [
+        {
+          "path": "validation/brp_gewas.11f48a3b-afd2-4f78-a210-55ec30461871_0_0.npz",
+          "row": 329,
+          "col": 164
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.119afa0c-2bc8-49fd-a2cc-3b8590f676a3",
+      "split": "validation",
+      "crop": "Pastinaak, productie",
+      "threshold": 0.17841993868350983,
+      "valid": 465,
+      "low": 47,
+      "tiles": [
+        {
+          "path": "validation/brp_gewas.119afa0c-2bc8-49fd-a2cc-3b8590f676a3_0_0.npz",
+          "row": 321,
+          "col": 442
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.5dce719e-c307-447e-a9c9-819d1124ce69",
+      "split": "validation",
+      "crop": "Stamsperziebonen (=stamslabonen), productie",
+      "threshold": 0.09202550798654556,
+      "valid": 459,
+      "low": 46,
+      "tiles": [
+        {
+          "path": "validation/brp_gewas.5dce719e-c307-447e-a9c9-819d1124ce69_0_0.npz",
+          "row": 356,
+          "col": 167
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.02631a94-bd50-4720-aeed-657770005c4a",
+      "split": "validation",
+      "crop": "Knoflook",
+      "threshold": 0.3363927900791168,
+      "valid": 246,
+      "low": 25,
+      "tiles": [
+        {
+          "path": "validation/brp_gewas.02631a94-bd50-4720-aeed-657770005c4a_0_0.npz",
+          "row": 328,
+          "col": 400
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.90552256-510c-413a-9ecc-db6fbea939d9",
+      "split": "validation",
+      "crop": "Pompoen, productie",
+      "threshold": 0.08388999477028847,
+      "valid": 228,
+      "low": 23,
+      "tiles": [
+        {
+          "path": "validation/brp_gewas.90552256-510c-413a-9ecc-db6fbea939d9_0_0.npz",
+          "row": 217,
+          "col": 231
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.b368665c-f1c8-463c-b922-63a641c1be51",
+      "split": "test",
+      "crop": "Tulp, bloembollen en -knollen",
+      "threshold": 0.3189398944377899,
+      "valid": 2556,
+      "low": 256,
+      "tiles": [
+        {
+          "path": "test/brp_gewas.b368665c-f1c8-463c-b922-63a641c1be51_0_0.npz",
+          "row": 83,
+          "col": 57
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.367a8fdf-caaa-4860-ae9b-c396eb25af84",
+      "split": "test",
+      "crop": "Winterpeen, productie",
+      "threshold": 0.07561450824141502,
+      "valid": 1366,
+      "low": 137,
+      "tiles": [
+        {
+          "path": "test/brp_gewas.367a8fdf-caaa-4860-ae9b-c396eb25af84_0_0.npz",
+          "row": 45,
+          "col": 476
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.49b7ea19-0881-454f-9d0a-d747e5d4a060",
+      "split": "test",
+      "crop": "Mais, snij-",
+      "threshold": 0.21437686383724214,
+      "valid": 1362,
+      "low": 137,
+      "tiles": [
+        {
+          "path": "test/brp_gewas.49b7ea19-0881-454f-9d0a-d747e5d4a060_0_0.npz",
+          "row": 49,
+          "col": 447
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.9e0f6b4c-290c-4645-b9b4-0e824e91258a",
+      "split": "test",
+      "crop": "Aardappelen, consumptie",
+      "threshold": 0.8514918565750123,
+      "valid": 1103,
+      "low": 111,
+      "tiles": [
+        {
+          "path": "test/brp_gewas.9e0f6b4c-290c-4645-b9b4-0e824e91258a_0_0.npz",
+          "row": 100,
+          "col": 430
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.265c22b9-3529-4f81-b100-c2e7dc8134e5",
+      "split": "test",
+      "crop": "Aardappelen, consumptie",
+      "threshold": 0.8591797947883606,
+      "valid": 1040,
+      "low": 103,
+      "tiles": [
+        {
+          "path": "test/brp_gewas.265c22b9-3529-4f81-b100-c2e7dc8134e5_0_0.npz",
+          "row": 53,
+          "col": 425
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.7043b43c-4f3e-4a01-ac62-7bfa1db281d9",
+      "split": "test",
+      "crop": "Winterpeen, productie",
+      "threshold": 0.12875072062015533,
+      "valid": 1024,
+      "low": 103,
+      "tiles": [
+        {
+          "path": "test/brp_gewas.7043b43c-4f3e-4a01-ac62-7bfa1db281d9_0_0.npz",
+          "row": 24,
+          "col": 320
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.4b38eab6-ce11-4189-9906-5e7d84f72ef3",
+      "split": "test",
+      "crop": "Tarwe, winter-",
+      "threshold": 0.8444956064224243,
+      "valid": 1000,
+      "low": 100,
+      "tiles": [
+        {
+          "path": "test/brp_gewas.4b38eab6-ce11-4189-9906-5e7d84f72ef3_0_0.npz",
+          "row": 9,
+          "col": 361
+        }
+      ]
+    },
+    {
+      "id": "brp_gewas.deb35348-c8d7-421a-a003-4cc8b285b0df",
+      "split": "test",
+      "crop": "Aardappelen, consumptie",
+      "threshold": 0.7709295988082886,
+      "valid": 897,
+      "low": 90,
+      "tiles": [
+        {
+          "path": "test/brp_gewas.deb35348-c8d7-421a-a003-4cc8b285b0df_0_0.npz",
+          "row": 63,
+          "col": 273
+        }
+      ]
+    }
+  ]
+}
