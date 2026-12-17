@@ -4,7 +4,7 @@
 
 **Третьякова Анастасия и Папикян Сергей** · Т.МО41 · 18 декабря 2026 года
 
-[Презентация, 14 слайдов](docs/defense/presentation.pdf) · [Текст на 7 минут](docs/defense/speech.pdf) · [Word](docs/defense/speech.docx) · [Пример отчёта](docs/defense/report.pdf)
+[Презентация](docs/defense/presentation.pdf)
 
 ## Быстрый запуск
 
