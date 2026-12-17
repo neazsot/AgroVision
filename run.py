@@ -22,6 +22,11 @@ if not stamp.exists() or stamp.read_text() != digest:
                     "-r", requirements[1]], check=True)
     stamp.write_text(digest)
 os.environ["AGROVISION_LOCAL"] = "1"
+if "--map-only" in sys.argv:
+    os.environ["AGROVISION_MAP_ONLY"] = "1"
+if os.getenv("REQUESTS_CA_BUNDLE"):
+    for key in ("GDAL_CURL_CA_BUNDLE", "CURL_CA_BUNDLE"):
+        os.environ.setdefault(key, os.environ["REQUESTS_CA_BUNDLE"])
 sys.exit(subprocess.call([python, "-m", "streamlit", "run", "app/main.py",
                           "--server.address=127.0.0.1", "--server.headless=true",
                           "--browser.gatherUsageStats=false"]))

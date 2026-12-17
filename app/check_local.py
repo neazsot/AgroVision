@@ -10,6 +10,7 @@ class LocalDemoTest(unittest.TestCase):
     @patch.dict(os.environ, AGROVISION_LOCAL="1")
     def test_demo(self):
         app = AppTest.from_file("app/main.py", default_timeout=15).run()
+        app.radio[0].set_value("Анализ").run()
         app.button[0].click().run()
         self.assertFalse(app.exception or app.error)
         self.assertEqual([m.value for m in app.metric], ["2.98 га", "0.30 га", "10.07%"])

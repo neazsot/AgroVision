@@ -79,8 +79,18 @@ def show_result(geometry, result):
 st.set_page_config(page_title="AgroVision", layout="wide")
 st.title("AgroVision")
 if LOCAL:
+    if os.getenv("AGROVISION_MAP_ONLY") == "1":
+        from app.map_page import map_page
+        map_page()
+        st.stop()
     from app.training import MODELS, ensure_torch, training_page
-    if st.radio("Раздел", ["Анализ", "Обучение"], horizontal=True) == "Обучение":
+    sections = ["Карта", "Анализ", "Обучение"]
+    section = st.radio("Раздел", sections, horizontal=True)
+    if section == "Карта":
+        from app.map_page import map_page
+        map_page()
+        st.stop()
+    if section == "Обучение":
         training_page()
         st.stop()
     st.caption("Локальный анализ · Sentinel-2 · 10 м")
