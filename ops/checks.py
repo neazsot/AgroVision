@@ -76,7 +76,7 @@ def test_training_reaches_mlflow(tmp_path):
     mlflow.set_tracking_uri(os.environ["MLFLOW_TRACKING_URI"])
     mlflow.set_experiment("AgroVision CI smoke")
     with mlflow.start_run() as run:
-        train(dataset, output, config)
+        train(dataset, output, config, tracker=mlflow)
 
     client = MlflowClient()
     stored = client.get_run(run.info.run_id)
